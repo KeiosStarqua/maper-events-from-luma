@@ -9,7 +9,10 @@ export const Route = createRootRoute({
       { title: 'Luma → Event Export' },
       { name: 'description', content: 'Dán link sự kiện Luma, xuất thông tin ra JSON và iCal. Không cần API key.' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+    ],
   }),
   shellComponent: RootDocument,
 })

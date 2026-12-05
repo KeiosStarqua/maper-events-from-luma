@@ -71,7 +71,7 @@ function Home() {
       {result && <EventCard event={result.event} ics={result.ics} />}
 
       <footer>
-        import-luma.mapper.taquangkhoi.com · dữ liệu công khai từ lu.ma
+        import-luma.maper.taquangkhoi.com · dữ liệu công khai từ lu.ma
       </footer>
     </main>
   )
@@ -102,6 +102,9 @@ function EventCard({ event, ics }: { event: LumaExport; ics: string }) {
           {event.isFree && <span className="green">Miễn phí</span>}
           {event.soldOut && <span className="red">Hết vé</span>}
           {event.location.type !== 'offline' && <span>{event.location.type}</span>}
+          {event.categories.map((c) => (
+            <span key={c}>{c}</span>
+          ))}
         </div>
 
         <h2>{event.name}</h2>
@@ -119,7 +122,9 @@ function EventCard({ event, ics }: { event: LumaExport; ics: string }) {
               <dt>Địa điểm</dt>
               <dd>
                 {place || '—'}
-                {event.location.city && event.location.country ? (
+                {event.location.mode === 'obfuscated' ? (
+                  <small>Vị trí chính xác được Luma ẩn</small>
+                ) : event.location.city && event.location.country && place !== event.location.city ? (
                   <small>
                     {event.location.city}, {event.location.country}
                   </small>

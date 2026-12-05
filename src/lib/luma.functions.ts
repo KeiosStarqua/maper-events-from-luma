@@ -37,6 +37,9 @@ export const getLumaEvent = createServerFn({ method: 'GET' })
         signal: AbortSignal.timeout(15_000),
       })
       if (res.status === 429) return { ok: false, error: 'Luma đang giới hạn truy cập, thử lại sau ít phút.' }
+      if (res.status === 301) {
+        return { ok: false, error: 'Link này trỏ tới trang user/calendar, không phải sự kiện. Mở sự kiện cụ thể rồi dán link.' }
+      }
       if (res.status === 404) return { ok: false, error: 'Không tìm thấy sự kiện này trên Luma.' }
       if (!res.ok) return { ok: false, error: `Luma trả lỗi ${res.status}.` }
 

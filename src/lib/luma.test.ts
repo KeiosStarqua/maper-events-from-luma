@@ -28,6 +28,7 @@ const fixture = {
     timezone: 'Asia/Singapore',
     location_type: 'offline',
     geo_address_info: {
+      mode: 'shown',
       address: '1 Road',
       full_address: '1 Road, Singapore',
       city: 'Singapore',
@@ -67,6 +68,7 @@ describe('normalizeEvent', () => {
     expect(ev.name).toBe('Demo, event; one')
     expect(ev.timezone).toBe('Asia/Singapore')
     expect(ev.location.fullAddress).toBe('1 Road, Singapore')
+    expect(ev.location.mode).toBe('shown')
     expect(ev.location.latitude).toBe(1.3)
     expect(ev.calendar?.name).toBe('AI Singapore')
     expect(ev.hosts[0].name).toBe('An')

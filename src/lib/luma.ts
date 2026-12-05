@@ -7,6 +7,7 @@ export type LumaExport = {
   timezone: string;
   location: {
     type: string;
+    mode: string | null;
     address: string | null;
     fullAddress: string | null;
     city: string | null;
@@ -75,7 +76,7 @@ export function proseToText(node: any): string {
   return text + children + block;
 }
 
-function money(cents: number | null, currency: string | null): number | null {
+function money(cents: number | null): number | null {
   return typeof cents === 'number' ? cents : null;
 }
 
@@ -87,7 +88,7 @@ export function normalizeEvent(data: any, slug: string): LumaExport {
   const tickets = (Array.isArray(data.ticket_types) ? data.ticket_types : [])
     .filter((t: any) => !t.is_hidden)
     .map((t: any) => {
-      const price = t.type === 'free' ? 0 : money(t.cents ?? t.min_cents, t.currency ?? null);
+      const price = t.type === 'free' ? 0 : money(t.cents ?? t.min_cents);
       return {
         name: t.name ?? 'Vé',
         price,
@@ -113,6 +114,7 @@ export function normalizeEvent(data: any, slug: string): LumaExport {
     timezone: event.timezone ?? 'UTC',
     location: {
       type: event.location_type ?? 'offline',
+      mode: geo.mode ?? null,
       address: geo.address ?? null,
       fullAddress: geo.full_address ?? null,
       city: geo.city ?? geo.city_state ?? null,
