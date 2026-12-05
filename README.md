@@ -6,6 +6,8 @@ Dán link sự kiện Luma → xuất thông tin sự kiện ra JSON và iCal.
 - Dùng endpoint công khai mà chính website lu.ma gọi (`api.lu.ma/url`).
 - Link calendar bị từ chối kèm hướng dẫn; chỉ nhận link sự kiện.
 
+> Món quà gửi đến Felix.
+
 ## Chạy
 
 ```sh
