@@ -98,8 +98,10 @@ function Home() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [fieldError, setFieldError] = useState<string | null>(null)
+  const [hint, setHint] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<LumaEvent | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   async function load(value: string) {
     if (loading) return
@@ -119,17 +121,28 @@ function Home() {
     }
   }
 
+  function focusInput() {
+    const el = inputRef.current
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+  }
+
   async function paste() {
     try {
       const text = (await navigator.clipboard.readText()).trim()
       if (!text) {
-        setFieldError('Clipboard đang trống.')
+        setHint('Clipboard đang trống, copy link sự kiện trước đã.')
+        focusInput()
         return
       }
+      setHint(null)
       setInput(text)
       void load(text)
     } catch {
-      setFieldError('Trình duyệt không cho đọc clipboard, dán tay nhé.')
+      // Firefox và Safari chặn đọc clipboard: đưa con trỏ vào ô để người dùng dán tay.
+      focusInput()
+      setHint('Trình duyệt chặn đọc clipboard, nhấn Ctrl/⌘ + V để dán.')
     }
   }
 
@@ -212,10 +225,12 @@ function Home() {
             >
               <div className="relative">
                 <input
+                  ref={inputRef}
                   value={input}
                   onChange={(e) => {
                     setInput(e.target.value)
                     if (fieldError) setFieldError(null)
+                    if (hint) setHint(null)
                   }}
                   onPaste={(e) => {
                     const text = e.clipboardData.getData('text').trim()
@@ -248,8 +263,12 @@ function Home() {
                   {fieldError}
                 </p>
               ) : (
-                <p id="field-hint" className="mt-2 text-center text-[13px] text-faint">
-                  Dán link là tự chạy. Hỗ trợ lu.ma và luma.com.
+                <p
+                  id="field-hint"
+                  aria-live="polite"
+                  className={`mt-2 text-center text-[13px] ${hint ? 'text-primary' : 'text-faint'}`}
+                >
+                  {hint ?? 'Dán link là tự chạy. Hỗ trợ lu.ma và luma.com.'}
                 </p>
               )}
 
