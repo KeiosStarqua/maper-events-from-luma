@@ -42,6 +42,18 @@ export type LumaExport = {
   categories: string[];
 };
 
+/** Extracts the event payload Luma embeds in its event page (`__NEXT_DATA__`). */
+export function parseLumaHtml(html: string): any | null {
+  const match = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(html)
+  if (!match) return null
+  try {
+    const data = JSON.parse(match[1])?.props?.pageProps?.initialData?.data
+    return data?.event ? data : null
+  } catch {
+    return null
+  }
+}
+
 /** Accepts a lu.ma/luma.com URL or a bare slug, returns the URL slug. */
 export function parseLumaInput(input: string): string {
   const raw = input.trim();
@@ -183,7 +195,7 @@ export function toICS(ev: LumaExport, now = new Date()): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//mapper-events-from-luma//EN',
+    'PRODID:-//maper-events-from-luma//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

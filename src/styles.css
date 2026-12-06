@@ -1,11 +1,15 @@
 :root {
-  color-scheme: dark;
-  --bg: #0b0b0f;
-  --card: #14141b;
-  --line: #262630;
-  --text: #f2f2f5;
-  --muted: #9a9aa8;
-  --accent: #c7f464;
+  color-scheme: light;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --line: rgba(0, 0, 0, 0.13);
+  --text: #000000;
+  --muted: rgba(0, 0, 0, 0.6);
+  --accent: #2e50ec;
+  --accent-light: #6284fd;
+  --soft: #f8f9ff;
+  --input: #f5f6fa;
+  --gradient: linear-gradient(135deg, #2e50ec, #6284fd);
 }
 
 * {
@@ -16,7 +20,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(60rem 30rem at 50% -10%, #1d2a16 0%, transparent 60%),
+    radial-gradient(60rem 30rem at 50% -10%, #eef2ff 0%, transparent 60%),
     var(--bg);
   color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -67,7 +71,7 @@ header p {
   padding: 0.9rem 1rem;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
-  background: #101016;
+  background: var(--input);
   color: var(--text);
   font-size: 1rem;
 }
@@ -82,8 +86,8 @@ button,
   padding: 0.85rem 1.1rem;
   border: 1px solid transparent;
   border-radius: 0.75rem;
-  background: var(--accent);
-  color: #101408;
+  background: var(--gradient);
+  color: #ffffff;
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -111,17 +115,17 @@ button:disabled {
 .error {
   margin-top: 1.5rem;
   padding: 0.9rem 1rem;
-  border: 1px solid #5c2330;
+  border: 1px solid rgba(211, 47, 47, 0.3);
   border-radius: 0.75rem;
-  background: #241017;
-  color: #ff9baa;
+  background: #fdecec;
+  color: #d32f2f;
 }
 
 .skeleton {
   margin-top: 1.5rem;
   height: 18rem;
   border-radius: 1rem;
-  background: linear-gradient(100deg, #14141b 30%, #1d1d26 50%, #14141b 70%);
+  background: linear-gradient(100deg, #eef0f5 30%, #f7f8fc 50%, #eef0f5 70%);
   background-size: 200% 100%;
   animation: shine 1.2s infinite linear;
 }
@@ -161,16 +165,16 @@ button:disabled {
 .tags span {
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: #1e1e28;
+  background: var(--soft);
   color: var(--muted);
 }
 
 .tags .green {
-  color: #b9ee7c;
+  color: #2e7d32;
 }
 
 .tags .red {
-  color: #ff9baa;
+  color: #d32f2f;
 }
 
 h2 {
@@ -241,7 +245,7 @@ dd a {
   gap: 1rem;
   padding: 0.45rem 0.6rem;
   border-radius: 0.5rem;
-  background: #1a1a22;
+  background: var(--input);
   font-size: 0.9rem;
 }
 
@@ -255,7 +259,7 @@ dd a {
 .desc p {
   white-space: pre-wrap;
   margin: 0.75rem 0 0;
-  color: #d8d8e0;
+  color: rgba(0, 0, 0, 0.72);
 }
 
 .actions {
@@ -276,7 +280,7 @@ dd a {
   overflow: auto;
   padding: 0.9rem;
   border-radius: 0.6rem;
-  background: #0e0e13;
+  background: var(--input);
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -284,8 +288,36 @@ dd a {
 footer {
   margin-top: 3rem;
   text-align: center;
-  color: #62626e;
+  color: rgba(0, 0, 0, 0.45);
   font-size: 0.78rem;
+}
+
+.gh-badge {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.gh-badge:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gh-badge svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 @media (max-width: 520px) {
@@ -295,6 +327,14 @@ footer {
 
   .search {
     flex-direction: column;
+  }
+
+  .gh-badge span {
+    display: none;
+  }
+
+  .gh-badge {
+    padding: 0.5rem;
   }
 
   dl > div {

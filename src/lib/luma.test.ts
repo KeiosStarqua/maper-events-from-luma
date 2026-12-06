@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { normalizeEvent, parseLumaInput, proseToText, toICS } from './luma'
+import { normalizeEvent, parseLumaHtml, parseLumaInput, proseToText, toICS } from './luma'
 
 const fixture = {
   calendar: { api_id: 'cal-1', name: 'AI Singapore', url: 'ai-sg' },
@@ -50,6 +50,21 @@ describe('parseLumaInput', () => {
   test('rejects other hosts and junk', () => {
     expect(() => parseLumaInput('https://example.com/x')).toThrow()
     expect(() => parseLumaInput('https://lu.ma/')).toThrow()
+  })
+})
+
+describe('parseLumaHtml', () => {
+  const html = `<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
+    props: { pageProps: { initialData: { data: fixture } } },
+  })}</script></html>`
+
+  test('reads the event payload Luma embeds in the page', () => {
+    expect(parseLumaHtml(html)?.event.name).toBe('Demo, event; one')
+  })
+
+  test('returns null for pages without an event (calendar, 404, junk)', () => {
+    expect(parseLumaHtml('<html></html>')).toBeNull()
+    expect(parseLumaHtml('<script id="__NEXT_DATA__" type="application/json">not json</script>')).toBeNull()
   })
 })
 

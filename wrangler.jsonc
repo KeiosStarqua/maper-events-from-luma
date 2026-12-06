@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mapper-events-from-luma",
+  "account_id": "6f0e8a84fd27c1b729460e099c94db00",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "routes": [
+    {
+      "pattern": "import-luma.maper.taquangkhoi.com",
+      "custom_domain": true
+    }
+  ],
+  "observability": { "enabled": true }
+}

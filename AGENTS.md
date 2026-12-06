@@ -11,14 +11,18 @@ Brand is **maper** (one "p"), matching `maper.app`. Do not "fix" it to "mapper" 
 
 Demo web: paste a public Luma event URL → shows the event and exports JSON / iCal. Target consumer is the Maper "New event" form (name, place, start/end, description, categories, hosts).
 
-No API key, no login, no Luma Plus. Data comes from the public endpoints lu.ma's own site calls:
+No API key, no login, no Luma Plus. Source is the public event page: Luma embeds the full payload in `<script id="__NEXT_DATA__">` → `props.pageProps.initialData.data`, which `parseLumaHtml()` extracts. Calendar and user links are rejected: only event links are accepted.
 
-- `GET https://api.lu.ma/url?url=<slug>` → `{ kind: 'event' | 'calendar' | ... , data }`
-- `GET https://api.lu.ma/event/get?event_api_id=<evt-...>` → event payload
-- `301` on `/url` means the slug redirects to a user page; reject with a message
-- Calendar links are rejected: only event links are accepted
+## Never fetch Luma from a server
 
-These endpoints are unofficial and rate-limited. Keep the 5-minute server-side cache in `src/lib/luma.functions.ts`; send a browser-like User-Agent.
+Hard rule. All Luma access happens in the visitor's browser (`src/lib/luma.fetch.ts`), never in a server function, route loader, worker, or build step:
+
+- Luma sends no CORS headers, so a browser cannot read the page directly.
+- Luma blocks datacenter/Cloudflare egress with 403/429, so a server fetch — from the Worker or anywhere else — fails for production traffic.
+
+So the browser fetches `https://r.jina.ai/<event page>` with `x-respond-with: html`, which is CORS-open and returns Luma's raw HTML, then `parseLumaHtml()` + `normalizeEvent()` run locally. The 5-minute cache in `src/lib/luma.fetch.ts` is per-tab, in memory.
+
+Consequence: the deployed Worker only serves the built site. There is no `createServerFn` and no `api.lu.ma` fallback; do not add them back. Jina's free tier allows ~20 requests/minute per IP.
 
 ## Stack
 
@@ -31,10 +35,12 @@ bun test         # pure logic: URL parsing, normalize, ICS
 bun run build
 ```
 
+**Never start the dev server ourselves** (including `bun run dev`, `vite dev`, or background copies). The user starts it when they want it. Verification is done with `bun test`, `tsc`, and `bun run build` only.
+
 ## Layout
 
-- `src/lib/luma.ts` — parse link, normalize payload, build ICS. Pure, no network.
-- `src/lib/luma.functions.ts` — `createServerFn` that fetches Luma (proxy + cache).
+- `src/lib/luma.ts` — parse link, parse the HTML payload, normalize, build ICS. Pure, no network.
+- `src/lib/luma.fetch.ts` — browser-side fetch of the event page through r.jina.ai, in-memory cache.
 - `src/routes/index.tsx` — UI; auto-fetches on paste of a lu.ma/luma.com link.
 - `src/lib/luma.test.ts` — tests for the pure layer.
 

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { getLumaEvent, type LumaResult } from '../lib/luma.functions'
+import { fetchLumaEvent, type LumaEvent } from '../lib/luma.fetch'
 import type { LumaExport } from '../lib/luma'
 
 export const Route = createFileRoute('/')({ component: Home })
@@ -9,22 +9,17 @@ function Home() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<Extract<LumaResult, { ok: true }> | null>(null)
+  const [result, setResult] = useState<LumaEvent | null>(null)
 
   async function load(value: string) {
     if (!value.trim() || loading) return
     setLoading(true)
     setError(null)
     try {
-      const res = await getLumaEvent({ data: { url: value } })
-      if (res.ok) setResult(res)
-      else {
-        setResult(null)
-        setError(res.error)
-      }
-    } catch {
+      setResult(await fetchLumaEvent(value))
+    } catch (err) {
       setResult(null)
-      setError('Không gọi được server.')
+      setError(err instanceof Error ? err.message : 'Không lấy được sự kiện.')
     } finally {
       setLoading(false)
     }
@@ -32,6 +27,18 @@ function Home() {
 
   return (
     <main>
+      <a
+        className="gh-badge"
+        href="https://github.com/KeiosStarqua/maper-events-from-luma"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Mã nguồn trên GitHub"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+        </svg>
+        <span>GitHub</span>
+      </a>
       <header>
         <span className="badge">không cần API key</span>
         <h1>Luma → Event Export</h1>
