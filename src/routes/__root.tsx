@@ -6,7 +6,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Luma → Event Export' },
+      { title: 'Luma Export — JSON & iCal' },
       { name: 'description', content: 'Dán link sự kiện Luma, xuất thông tin ra JSON và iCal. Không cần API key.' },
     ],
     links: [

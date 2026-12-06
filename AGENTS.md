@@ -26,7 +26,7 @@ Consequence: the deployed Worker only serves the built site. There is no `create
 
 ## Stack
 
-TanStack Start (React 19) + Vite 8 + TypeScript, run with Bun. No auth, no database, no external services.
+TanStack Start (React 19) + Vite 8 + TypeScript, run with Bun. Styling: Tailwind CSS v4 via `@tailwindcss/vite`; colors and spacing follow `DESIGN.md` (maper.app palette). No auth, no database, no external services.
 
 ```sh
 bun install
