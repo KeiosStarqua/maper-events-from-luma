@@ -78,7 +78,14 @@ function Home() {
       {result && <EventCard event={result.event} ics={result.ics} />}
 
       <footer>
-        import-luma.maper.taquangkhoi.com · dữ liệu công khai từ lu.ma
+        <p className="gift">
+          Món quà gửi tặng{' '}
+          <a href="https://maper.app" target="_blank" rel="noreferrer">
+            maper.app
+          </a>{' '}
+          của anh Felix Beckquart
+        </p>
+        <p>import-luma.maper.taquangkhoi.com · dữ liệu công khai từ lu.ma</p>
       </footer>
     </main>
   )

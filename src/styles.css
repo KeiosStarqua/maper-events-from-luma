@@ -292,6 +292,24 @@ footer {
   font-size: 0.78rem;
 }
 
+footer p {
+  margin: 0.3rem 0;
+}
+
+footer .gift {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+footer a:hover {
+  text-decoration: underline;
+}
+
 .gh-badge {
   position: fixed;
   top: 1rem;
