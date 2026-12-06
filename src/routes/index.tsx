@@ -102,6 +102,9 @@ function Home() {
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<LumaEvent | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
 
   async function load(value: string) {
     if (loading) return
@@ -128,21 +131,29 @@ function Home() {
     el.setSelectionRange(el.value.length, el.value.length)
   }
 
+  function toast(message: string) {
+    setHint(message)
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => setHint(null), 4500)
+  }
+
   async function paste() {
+    const touch = window.matchMedia('(pointer: coarse)').matches
     try {
+      if (!navigator.clipboard?.readText) throw new Error('unsupported')
       const text = (await navigator.clipboard.readText()).trim()
       if (!text) {
-        setHint('Clipboard đang trống, copy link sự kiện trước đã.')
         focusInput()
+        toast('Clipboard đang trống, copy link sự kiện trước đã.')
         return
       }
       setHint(null)
       setInput(text)
       void load(text)
     } catch {
-      // Firefox và Safari chặn đọc clipboard: đưa con trỏ vào ô để người dùng dán tay.
+      // Safari/Firefox không cho đọc clipboard: đưa con trỏ vào ô để người dùng dán tay.
       focusInput()
-      setHint('Trình duyệt chặn đọc clipboard, nhấn Ctrl/⌘ + V để dán.')
+      toast(touch ? 'Nhấn giữ ô nhập rồi chọn Dán.' : 'Nhấn Ctrl/⌘ + V để dán.')
     }
   }
 
@@ -246,16 +257,8 @@ function Home() {
                   spellCheck={false}
                   aria-invalid={fieldError ? true : undefined}
                   aria-describedby={fieldError ? 'field-error' : 'field-hint'}
-                  className="h-13 w-full rounded-[14px] border border-line bg-field pr-12 pl-3.5 text-[15px] transition-colors duration-200 placeholder:text-faint/80 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none aria-invalid:border-error"
+                  className="h-13 w-full rounded-[14px] border border-line bg-field px-3.5 text-[15px] transition-colors duration-200 placeholder:text-faint/80 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none aria-invalid:border-error"
                 />
-                <button
-                  type="button"
-                  onClick={() => void paste()}
-                  aria-label="Dán từ clipboard"
-                  className="absolute top-1 right-1 grid size-11 place-items-center rounded-lg text-faint transition-colors duration-200 hover:text-primary"
-                >
-                  <ClipboardIcon />
-                </button>
               </div>
 
               {fieldError ? (
@@ -265,8 +268,8 @@ function Home() {
               ) : (
                 <p
                   id="field-hint"
-                  aria-live="polite"
-                  className={`mt-2 text-center text-[13px] ${hint ? 'text-primary' : 'text-faint'}`}
+                  role="status"
+                  className={`mt-2 text-center text-[13px] ${hint ? 'font-medium text-primary' : 'text-faint'}`}
                 >
                   {hint ?? 'Dán link là tự chạy. Hỗ trợ lu.ma và luma.com.'}
                 </p>
@@ -278,17 +281,28 @@ function Home() {
               </button>
             </form>
 
-            <button
-              type="button"
-              className="mt-1 inline-flex h-11 w-full items-center justify-center text-sm font-medium text-primary transition-colors duration-200 hover:text-primary-light disabled:pointer-events-none disabled:opacity-45"
-              disabled={loading}
-              onClick={() => {
-                setInput(EXAMPLE)
-                void load(EXAMPLE)
-              }}
-            >
-              Thử ví dụ
-            </button>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => void paste()}
+                disabled={loading}
+                className="btn btn-secondary touch-manipulation"
+              >
+                <ClipboardIcon />
+                Dán
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setInput(EXAMPLE)
+                  void load(EXAMPLE)
+                }}
+                className="btn btn-secondary touch-manipulation"
+              >
+                Thử ví dụ
+              </button>
+            </div>
           </section>
 
           <section className="card min-w-0" aria-live="polite" aria-busy={loading}>
