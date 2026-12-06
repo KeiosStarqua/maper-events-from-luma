@@ -11,6 +11,8 @@ Brand is **maper** (one "p"), matching `maper.app`. Do not "fix" it to "mapper" 
 
 Demo web: paste a public Luma event URL → shows the event and exports JSON / iCal. Target consumer is the Maper "New event" form (name, place, start/end, description, categories, hosts).
 
+Product name is **LumaKit**, npm package `lumakit` (not published yet); the GitHub repo keeps the name `maper-events-from-luma`.
+
 No API key, no login, no Luma Plus. Source is the public event page: Luma embeds the full payload in `<script id="__NEXT_DATA__">` → `props.pageProps.initialData.data`, which `parseLumaHtml()` extracts. Calendar and user links are rejected: only event links are accepted.
 
 ## Never fetch Luma from a server
@@ -41,6 +43,7 @@ bun run build
 
 - `src/lib/luma.ts` — parse link, parse the HTML payload, normalize, build ICS. Pure, no network.
 - `src/lib/luma.fetch.ts` — browser-side fetch of the event page through r.jina.ai, in-memory cache.
+- `src/lib/index.ts` — public entry of the published package (the root package is also the npm package; `bun run build:lib` emits `dist/lib` ESM + `.d.ts`, `files` whitelists only that).
 - `src/routes/index.tsx` — UI; auto-fetches on paste of a lu.ma/luma.com link.
 - `src/lib/luma.test.ts` — tests for the pure layer.
 

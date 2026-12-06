@@ -1,5 +1,5 @@
-import { normalizeEvent, parseLumaHtml, parseLumaInput, toICS } from './luma'
-import type { LumaExport } from './luma'
+import { normalizeEvent, parseLumaHtml, parseLumaInput, toICS } from './luma.js'
+import type { LumaExport } from './luma.js'
 
 export type LumaEvent = { event: LumaExport; ics: string }
 
